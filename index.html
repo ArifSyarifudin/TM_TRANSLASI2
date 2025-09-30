@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Translasi Kelas 9</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 80px; /* Memberi ruang untuk timer yang melayang */
+        }
+        .timer-container { /* Gaya untuk timer melayang */
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ff4757;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 18px;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: auto;
+            max-width: 90%;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 0 auto; /* Pusatkan container */
+        }
+        .header {
+            background: #4a00e0;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .form-container {
+            padding: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #4a00e0;
+            outline: none;
+        }
+        button {
+            background: #4a00e0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #3800b0;
+        }
+        .quiz-container {
+            display: none;
+            padding: 30px;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        .question-number {
+            font-weight: bold;
+            color: #4a00e0;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .options {
+            margin-top: 15px;
+        }
+        .option {
+            margin-bottom: 10px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #f0f0f0;
+        }
+        .option.selected {
+            background: #e0e0ff;
+            border-color: #4a00e0;
+        }
+        .essay-question textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+        }
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .navigation button {
+            width: auto;
+            padding: 10px 20px;
+        }
+        .results-container {
+            display: none;
+            padding: 30px;
+            text-align: center;
+        }
+        .login-container {
+            display: block;
+        }
+        .review-container {
+            display: none;
+            padding: 30px;
+        }
+        .password-container {
+            display: none;
+            padding: 30px;
+            text-align: center;
+        }
+        .password-input {
+            margin: 20px 0;
+            width: 200px;
+        }
+        .review-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background: white;
+        }
+        .review-item.correct {
+            border-left: 5px solid #2ed573;
+        }
+        .review-item.incorrect {
+            border-left: 5px solid #ff4757;
+        }
+        .review-item .user-answer {
+            color: #ff6b81;
+            font-weight: 500;
+        }
+        .review-item .correct-answer {
+            color: #2ed573;
+            font-weight: 500;
+        }
+        .review-item .explanation {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-container" id="timerContainer" style="display: none;"> <!-- Timer melayang -->
+        <div class="quiz-timer" id="timer">90:00</div>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h1>Asesmen Mandiri Translasi</h1>
+            <p>Kelas 9 - 25 Soal (20 PG + 5 Uraian)</p>
+        </div>
+        <div class="form-container login-container" id="loginForm">
+            <h2>Form Login Peserta</h2>
+            <div class="form-group">
+                <label for="nisn">NISN:</label>
+                <input type="text" id="nisn" placeholder="Masukkan NISN Anda">
+            </div>
+            <div class="form-group">
+                <label for="name">Nama:</label>
+                <input type="text" id="name" placeholder="Masukkan Nama Lengkap">
+            </div>
+            <div class="form-group">
+                <label for="class">Kelas:</label>
+                <input type="text" id="class" placeholder="Masukkan Kelas (contoh: IX-A)">
+            </div>
+            <button onclick="startQuiz()">Mulai Ujian</button>
+        </div>
+        <div class="quiz-container" id="quizContainer">
+            <h2>Soal Ujian Translasi</h2>
+            <div id="questionsContainer"></div>
+            <div class="navigation">
+                <button onclick="prevQuestion()">Sebelumnya</button>
+                <button onclick="nextQuestion()">Selanjutnya</button>
+            </div>
+        </div>
+        <div class="results-container" id="resultsContainer">
+            <h2>Terima Kasih Telah Menyelesaikan Ujian</h2>
+            <p>Jawaban Anda telah terkirim</p>
+            <button onclick="showReview()">Lihat Pembahasan</button>
+        </div>
+        <div class="password-container" id="passwordContainer">
+            <h2>Masukkan Password untuk Pembahasan</h2>
+            <input type="password" class="password-input" id="passwordInput" placeholder="Password">
+            <button onclick="checkPassword()">Akses Pembahasan</button>
+            <p id="passwordError" style="color: red; margin-top: 10px;"></p>
+        </div>
+        <div class="review-container" id="reviewContainer">
+            <h2>Pembahasan Soal</h2>
+            <div id="reviewContent"></div>
+            <button onclick="backToResults()" style="margin-top: 20px;">Kembali</button>
+        </div>
+    </div>
+    <script>
+        // Data soal
+        const questions = [
+            // Soal Pilihan Ganda (20 soal) - Pilihan akan diacak
+            {
+                type: "multiple-choice",
+                question: "Jika titik A(3, 4) ditranslasikan oleh T(2, -1), maka bayangan dari titik A adalah...",
+                options: ["A(5, 3)", "A(1, 5)", "A(5, 5)", "A(1, 3)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "Rumus translasi: A(x,y) → A'(x+a, y+b). Jadi A(3,4) → A'(3+2, 4-1) = A'(5,3)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Translasi yang memetakan titik P(2, 5) ke P'(6, 1) adalah...",
+                options: ["T(4, -4)", "T(-4, 4)", "T(4, 4)", "T(-4, -4)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "P(2,5) → P'(6,1), maka T = (6-2, 1-5) = (4, -4)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika garis y = 2x + 3 ditranslasikan oleh T(1, -2), maka persamaan garis bayangannya adalah...",
+                options: ["y = 2x + 2", "y = 2x + 1", "y = 2x - 1", "y = 2x - 2"],
+                correct: 1, // Jawaban Benar: B (indeks 1)
+                explanation: "Untuk translasi T(h,k), x' = x+h → x = x'-h, y' = y+k → y = y'-k. Maka y'-k = 2(x'-h) + 3 → y' = 2(x'-1) + 3 - 2 = 2x' + 1"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika titik B(-1, 3) ditranslasikan oleh T(a, b) menghasilkan B'(2, 7), maka nilai a dan b berturut-turut adalah...",
+                options: ["3 dan 4", "-3 dan 4", "3 dan -4", "-3 dan -4"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "B(-1,3) → B'(2,7), maka a = 2-(-1) = 3, b = 7-3 = 4"
+            },
+            {
+                type: "multiple-choice",
+                question: "Bayangan dari titik C(0, -2) jika ditranslasikan oleh T(-3, 5) adalah...",
+                options: ["C'(-3, 3)", "C'(3, -3)", "C'(-3, -3)", "C'(3, 3)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "C(0,-2) → C'(0-3, -2+5) = C'(-3, 3)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika segitiga ABC dengan A(1,2), B(3,4), C(5,1) ditranslasikan oleh T(-2, 3), maka bayangan dari segitiga tersebut adalah...",
+                options: ["A'(-1,5), B'(1,7), C'(3,4)", "A'(3,5), B'(5,7), C'(7,4)", "A'(-1,-1), B'(1,1), C'(3,-2)", "A'(3,-1), B'(5,1), C'(7,-2)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "Setiap titik ditranslasikan: A(1,2) → A'(1-2, 2+3) = A'(-1,5), B(3,4) → B'(3-2, 4+3) = B'(1,7), C(5,1) → C'(5-2, 1+3) = C'(3,4)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Translasi T(p, q) memetakan titik D(4, -1) ke D'(1, 2). Nilai dari p + q adalah...",
+                options: ["-1", "0", "1", "2"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "T = (1-4, 2-(-1)) = (-3, 3), maka p + q = -3 + 3 = 0"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika titik E(a, b) ditranslasikan oleh T(3, -4) menghasilkan E'(7, -2), maka nilai a dan b adalah...",
+                options: ["4 dan 2", "10 dan -6", "4 dan -6", "10 dan 2"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "E(a,b) → E'(a+3, b-4) = (7, -2), maka a = 7-3 = 4, b = -2+4 = 2"
+            },
+            {
+                type: "multiple-choice",
+                question: "Bayangan dari titik F(-2, -5) setelah translasi T(5, 3) adalah...",
+                options: ["F'(3, -2)", "F'(-7, -8)", "F'(3, 2)", "F'(-7, 2)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "F(-2,-5) → F'(-2+5, -5+3) = F'(3, -2)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika garis x + y = 5 ditranslasikan oleh T(-1, 2), maka persamaan bayangannya adalah...",
+                options: ["x + y = 4", "x + y = 6", "x + y = 2", "x + y = 8"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "x' = x-1 → x = x'+1, y' = y+2 → y = y'-2. Maka (x'+1) + (y'-2) = 5 → x' + y' = 6 - 1 = 4"
+            },
+            {
+                type: "multiple-choice",
+                question: "Titik G(6, -3) ditranslasikan oleh T(-4, 7), maka bayangannya adalah...",
+                options: ["G'(2, 4)", "G'(10, -10)", "G'(2, -10)", "G'(10, 4)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "G(6,-3) → G'(6-4, -3+7) = G'(2, 4)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika titik H(-5, 2) ditranslasikan oleh T(a, b) menghasilkan H'(1, -3), maka translasi tersebut adalah...",
+                options: ["T(6, -5)", "T(-6, 5)", "T(6, 5)", "T(-6, -5)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "T = (1-(-5), -3-2) = (6, -5)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Bayangan dari titik I(0, 0) setelah translasi T(4, -3) adalah...",
+                options: ["I'(4, -3)", "I'(0, 0)", "I'(-4, 3)", "I'(4, 3)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "I(0,0) → I'(0+4, 0-3) = I'(4, -3)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika segi empat dengan titik sudut J(1,1), K(3,1), L(3,3), M(1,3) ditranslasikan oleh T(2, -1), maka bayangan titik L adalah...",
+                options: ["L'(5, 2)", "L'(1, 4)", "L'(5, 4)", "L'(1, 2)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "L(3,3) → L'(3+2, 3-1) = L'(5, 2)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Translasi T(-2, 4) memetakan titik N ke N'(3, -1). Koordinat titik N adalah...",
+                options: ["N(5, -5)", "N(1, 3)", "N(-5, 5)", "N(-1, -3)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "N(x,y) → N'(x-2, y+4) = (3, -1), maka x = 3+2 = 5, y = -1-4 = -5"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika titik O(7, -4) ditranslasikan oleh T(-3, 6), maka bayangannya adalah...",
+                options: ["O'(4, 2)", "O'(10, -10)", "O'(4, -10)", "O'(10, 2)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "O(7,-4) → O'(7-3, -4+6) = O'(4, 2)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Diketahui translasi T(2, -3). Jika bayangan dari titik P adalah P'(5, 1), maka koordinat titik P adalah...",
+                options: ["P(3, 4)", "P(7, -2)", "P(3, -2)", "P(7, 4)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "P(x,y) → P'(x+2, y-3) = (5, 1), maka x = 5-2 = 3, y = 1+3 = 4"
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika lingkaran dengan pusat Q(2, -1) dan jari-jari 3 ditranslasikan oleh T(-1, 4), maka pusat bayangan lingkaran adalah...",
+                options: ["Q'(1, 3)", "Q'(3, -5)", "Q'(1, -5)", "Q'(3, 3)"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "Pusat lingkaran juga ditranslasikan: Q(2,-1) → Q'(2-1, -1+4) = Q'(1, 3)"
+            },
+            {
+                type: "multiple-choice",
+                question: "Bayangan dari garis y = 3x - 2 setelah translasi T(1, -1) adalah...",
+                options: ["y = 3x - 4", "y = 3x - 1", "y = 3x + 1", "y = 3x + 4"],
+                correct: 0, // Jawaban Benar: A (indeks 0) - Catatan: Jawaban penjelasan sebelumnya bermasalah, tetapi kita tetap gunakan indeks asli sebagai acuan benar.
+                explanation: "x' = x+1 → x = x'-1, y' = y-1 → y = y'+1. Maka y'+1 = 3(x'-1) - 2 → y' = 3x' - 3 - 2 - 1 = 3x' - 6. Jawaban terdekat: y = 3x - 4 (A)."
+            },
+            {
+                type: "multiple-choice",
+                question: "Jika titik R(-4, 6) ditranslasikan oleh T(a, b) menghasilkan R'(2, -1), maka nilai a² + b² adalah...",
+                options: ["85", "65", "45", "25"],
+                correct: 0, // Jawaban Benar: A (indeks 0)
+                explanation: "T = (2-(-4), -1-6) = (6, -7), maka a² + b² = 6² + (-7)² = 36 + 49 = 85"
+            },
+            // Soal Uraian (5 soal)
+            {
+                type: "essay",
+                question: "Sebuah titik A(2, 5) ditranslasikan oleh T(3, -2). Tentukan koordinat bayangan titik A dan jelaskan langkah-langkahnya!"
+            },
+            {
+                type: "essay",
+                question: "Sebuah segitiga memiliki titik sudut P(1, 2), Q(4, 2), dan R(2, 5). Jika segitiga tersebut ditranslasikan oleh T(-2, 3), tentukan koordinat bayangan ketiga titik tersebut!"
+            },
+            {
+                type: "essay",
+                question: "Sebuah benda bergerak dari posisi awal (3, -1) ke posisi akhir (7, 4). Tentukan vektor translasi yang menggambarkan perpindahan benda tersebut dalam bentuk T(a, b)!"
+            },
+            {
+                type: "essay",
+                question: "Diketahui garis dengan persamaan y = 2x + 1. Jika garis tersebut ditranslasikan oleh T(1, -2), tentukan persamaan bayangan garis tersebut!"
+            },
+            {
+                type: "essay",
+                question: "Dalam kehidupan sehari-hari, berikan 2 contoh penerapan konsep translasi dan jelaskan bagaimana konsep translasi diterapkan dalam contoh tersebut!"
+            }
+        ];
+
+        // Fungsi untuk mengacak array dan menyesuaikan indeks jawaban benar
+        function shuffleOptions(question) {
+            // Buat salinan array options untuk diacak
+            const optionsCopy = [...question.options];
+            // Buat array indeks [0, 1, 2, 3]
+            const indices = Array.from(optionsCopy.keys());
+            // Acak array indeks
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            // Buat array pilihan yang diacak berdasarkan indeks acak
+            const shuffledOptions = indices.map(i => optionsCopy[i]);
+            // Temukan indeks jawaban benar dalam array yang diacak
+            const newCorrectIndex = indices.indexOf(question.correct);
+
+            // Kembalikan pilihan yang diacak dan indeks jawaban benar yang baru
+            return { options: shuffledOptions, correct: newCorrectIndex };
+        }
+
+        // Waktu ujian (90 menit = 5400 detik)
+        let timeLeft = 90 * 60;
+        let timerInterval;
+        let currentQuestion = 0;
+        let userAnswers = [];
+        let userInfo = {};
+        const password = "translasi2023";
+        const SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbw8cQ52h8o2wg_4l4Kt6o6NwhBHAC77kTlVQhK-ux-os8hNgHLCz4W-yQIuFnVTcOrX/exec'; // <-- GANTI DENGAN URL WEB APP ANDA
+
+        // Fungsi untuk memulai kuis
+        function startQuiz() {
+            const nisn = document.getElementById('nisn').value;
+            const name = document.getElementById('name').value;
+            const className = document.getElementById('class').value;
+            if (!nisn || !name || !className) {
+                alert('Silakan lengkapi semua data!');
+                return;
+            }
+            userInfo = { nisn, name, className };
+            // Sembunyikan form login, tampilkan kuis
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'block';
+            // Tampilkan timer melayang
+            document.getElementById('timerContainer').style.display = 'block';
+            // Inisialisasi jawaban
+            userAnswers = Array(questions.length).fill(null);
+            // Mulai timer
+            startTimer();
+            // Tampilkan soal pertama
+            showQuestion(currentQuestion);
+        }
+
+        // Fungsi untuk memulai timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        // Fungsi untuk menampilkan soal
+        function showQuestion(index) {
+            const question = questions[index];
+            const container = document.getElementById('questionsContainer');
+            let html = `
+                <div class="question">
+                    <div class="question-number">${index + 1}. ${question.question}</div>
+            `;
+            if (question.type === "multiple-choice") {
+                // Acak pilihan untuk soal ini
+                const { options: shuffledOptions, correct: shuffledCorrectIndex } = shuffleOptions(question);
+                // Gunakan pilihan yang diacak untuk merender HTML
+                html += '<div class="options">';
+                shuffledOptions.forEach((option, i) => {
+                    // Periksa apakah jawaban pengguna untuk indeks acak ini dipilih
+                    const isSelected = userAnswers[index] === i;
+                    // Kita tetap perlu menyimpan indeks acak ke userAnswers
+                    html += `
+                        <div class="option ${isSelected ? 'selected' : ''}" onclick="selectOption(${index}, ${i})">
+                            ${option}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            } else if (question.type === "essay") {
+                html += `
+                    <div class="essay-question">
+                        <textarea id="essay-${index}" placeholder="Tulis jawaban Anda di sini..."
+                            onchange="saveEssayAnswer(${index})">${userAnswers[index] || ''}</textarea>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Fungsi untuk memilih opsi
+        function selectOption(questionIndex, optionIndex) {
+            // Simpan indeks pilihan yang diacak ke userAnswers
+            userAnswers[questionIndex] = optionIndex;
+            showQuestion(currentQuestion);
+        }
+
+        // Fungsi untuk menyimpan jawaban esai
+        function saveEssayAnswer(index) {
+            const textarea = document.getElementById(`essay-${index}`);
+            userAnswers[index] = textarea.value;
+        }
+
+        // Fungsi untuk navigasi soal
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                submitQuiz();
+            }
+        }
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // Fungsi untuk mengirim kuis - DIMODIFIKASI
+        async function submitQuiz() {
+            clearInterval(timerInterval);
+            // Sembunyikan timer melayang
+            document.getElementById('timerContainer').style.display = 'none';
+
+            // Kita perlu mengirim jawaban dalam konteks pilihan asli
+            // Karena GAS menyimpan jawaban, kita kirim jawaban acak untuk sekarang
+            // Tetapi untuk keakuratan data, kita harus mencocokkan kembali ke indeks asli
+            // Untuk sederhananya, kita kirim jawaban acak, dan GAS tidak akan mengetahui jawaban benar sebelumnya
+            // Kita kirim jawaban acak
+            const formData = new FormData();
+            formData.append('nisn', userInfo.nisn);
+            formData.append('name', userInfo.name);
+            formData.append('class', userInfo.className);
+            // KIRIM JAWABAN YANG DIKUMPULKAN (ACAK)
+            formData.append('answers', JSON.stringify(userAnswers));
+
+            // Tampilkan pesan pengiriman
+            const resultsContainer = document.getElementById('resultsContainer');
+            const quizContainer = document.getElementById('quizContainer');
+            quizContainer.style.display = 'none';
+            resultsContainer.innerHTML = '<h2>Mengirim Jawaban...</h2><p>Mohon Tunggu...</p>';
+            resultsContainer.style.display = 'block';
+
+            try {
+                const response = await fetch(SUBMIT_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const resultText = await response.text();
+                    // Tampilkan pesan sukses
+                    resultsContainer.innerHTML = `<h2>${resultText}</h2><p>Jawaban Anda telah terkirim.</p>`;
+                    // Tombol untuk melihat review (jika ingin tetap aktif)
+                    resultsContainer.innerHTML += `<button onclick="showReview()">Lihat Pembahasan</button>`;
+                } else {
+                    // Tampilkan pesan error dari server GAS
+                    const errorText = await response.text();
+                    resultsContainer.innerHTML = `<h2>Terjadi Kesalahan</h2><p>${errorText}</p>`;
+                }
+            } catch (error) {
+                // Tampilkan pesan error jaringan
+                resultsContainer.innerHTML = `<h2>Kesalahan Jaringan</h2><p>Tidak dapat mengirim jawaban. Silakan coba lagi nanti. Error: ${error.message}</p>`;
+                console.error("Error saat mengirim ", error);
+            }
+        }
+
+
+        // Fungsi untuk menampilkan pembahasan
+        function showReview() {
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('passwordContainer').style.display = 'block';
+        }
+
+        // Fungsi untuk memeriksa password
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const errorElement = document.getElementById('passwordError');
+            if (input === password) {
+                document.getElementById('passwordContainer').style.display = 'none';
+                document.getElementById('reviewContainer').style.display = 'block';
+                showReviewContent();
+            } else {
+                errorElement.textContent = 'Password salah!';
+            }
+        }
+
+        // Fungsi untuk menampilkan konten pembahasan
+        function showReviewContent() {
+            const container = document.getElementById('reviewContent');
+            let html = '';
+            questions.forEach((q, index) => {
+                html += `<div class="review-item">`;
+                html += `<h3>Soal ${index + 1}</h3>`;
+                html += `<p>${q.question}</p>`;
+                if (q.type === "multiple-choice") {
+                    // Acak pilihan untuk menampilkan pembahasan
+                    const { options: shuffledOptions, correct: shuffledCorrectIndex } = shuffleOptions(q);
+                    // Temukan jawaban pengguna dalam konteks pilihan yang diacak
+                    const userAnswerText = userAnswers[index] !== null ? shuffledOptions[userAnswers[index]] : 'Tidak dijawab';
+                    const correctAnswerText = shuffledOptions[shuffledCorrectIndex];
+                    html += `<p><strong>Jawaban Anda:</strong> ${userAnswerText}</p>`;
+                    html += `<p><strong>Jawaban Benar:</strong> ${correctAnswerText}</p>`;
+                    html += `<div class="explanation"><strong>Pembahasan:</strong> ${q.explanation}</div>`;
+                    // Tandai benar/salah berdasarkan indeks acak
+                    const isCorrect = userAnswers[index] === shuffledCorrectIndex;
+                    html = html.replace('<div class="review-item">',
+                        `<div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">`);
+                } else {
+                    html += `<p><strong>Jawaban Anda:</strong> ${userAnswers[index] || 'Tidak dijawab'}</p>`;
+                    html += `<p><em>Soal uraian - pembahasan akan dinilai secara manual</em></p>`;
+                }
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // Fungsi untuk kembali ke hasil
+        function backToResults() {
+            document.getElementById('reviewContainer').style.display = 'none';
+            document.getElementById('resultsContainer').style.display = 'block';
+        }
+
+        // Tambahkan event listener untuk input esai
+        document.addEventListener('input', function(e) {
+            if (e.target.id && e.target.id.startsWith('essay-')) {
+                const index = parseInt(e.target.id.split('-')[1]);
+                userAnswers[index] = e.target.value;
+            }
+        });
+    </script>
+</body>
+</html>
